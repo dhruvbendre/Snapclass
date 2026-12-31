@@ -1,0 +1,3 @@
+# The dashboards have a light background with dark text.
+[theme]
+base = "light"

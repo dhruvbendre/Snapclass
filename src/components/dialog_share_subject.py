@@ -1,13 +1,13 @@
 import streamlit as st
-from src.database.db import create_subject
 import segno
 import io
+from urllib.parse import quote
 
 @st.dialog("Share class link")
 def share_subject_dialog(subject_name,subject_code):
     
-    app_domain = "snapclassprojectpro.streamlit.app"
-    join_url = f"{app_domain}/?join-code={subject_code}"
+    app_domain = "https://snapclassprojectpro.streamlit.app"
+    join_url = f"{app_domain}/?join-code={quote(subject_code)}"
     st.header("Scan To Join")
 
     qr = segno.make(join_url)

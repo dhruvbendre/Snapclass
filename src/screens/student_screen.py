@@ -2,12 +2,11 @@ import streamlit as st
 from src.components.header import header_dashboard
 from src.ui.base_layout import style_base_layout
 from src.ui.base_layout import style_background_dashboard
-from src.database.db import create_teacher, check_teacher_exists, teacher_login, create_students
+from src.database.db import create_students, get_student
 import time
-from PIL import Image
-from src.pipelines.face_pipeline import predict_attendence, get_face_embeddings, train_classifier
+from src.pipelines.face_pipeline import predict_attendence, get_face_embeddings, load_photo, train_classifier
 from src.pipelines.voice_pipeline import get_voice_embeddings
-from src.database.db import get_all_students,get_teacher_subjects, get_student_subjects, get_student_sttendance
+from src.database.db import get_student_subjects, get_student_sttendance, was_present
 import numpy as np
 from src.components.dialog_enroll import dialog_enroll as enroll_dialog 
 from src.components.subject_card import subject_card
@@ -21,7 +20,7 @@ def student_dashboard():
     with c1:
         header_dashboard()
     with c2:
-        st.subheader(f""""Welcome,{student_data['name']}""")
+        st.subheader(f"""Welcome,{student_data['name']}""")
         if st.button("Go Back to home", key="loginbackbtn", shortcut="control+backspace"):
             st.session_state['is_logged_in'] = False
             del st.session_state.student_data
@@ -49,7 +48,7 @@ def student_dashboard():
                 stats_map[sid] = {"total":0,"attended":0}
             stats_map[sid]["total"] += 1
 
-            if log.get('is_present'):
+            if was_present(log):
                 stats_map[sid]["attended"]+=1
 
         cols = st.columns(2)
@@ -60,7 +59,7 @@ def student_dashboard():
             stats = stats_map.get(sid,{"total":0,"attended":0})
 
             def unenroll_button():
-                if st.button("unenroll from this course",type="tertiary",width="stretch"):
+                if st.button("unenroll from this course",type="tertiary",width="stretch",key=f"unenroll_{sid}"):
                     unenroll_student_from_subject(student_id,sid)
                     st.success("unenrolled successfully")
                     time.sleep(1)
@@ -110,7 +109,7 @@ def student_screen():
     photo_source = st.camera_input('align your face in the center')
     
     if photo_source:
-        img = np.array(Image.open(photo_source))
+        img = np.array(load_photo(photo_source))
 
         with st.spinner("AI is Scanning...."):
             detected, all_ids, num_faces = predict_attendence(img)
@@ -122,8 +121,7 @@ def student_screen():
             else:
                 if detected:
                     student_id = list(detected.keys())[0]
-                    all_students = get_all_students()
-                    students = next((s for s in all_students if s['student_id'] == student_id), None)
+                    students = get_student(student_id)
 
                     if students:
                         st.session_state.is_logged_in = True
@@ -156,7 +154,7 @@ def student_screen():
                 if new_name:
                     if photo_source:  # Guard rail check against missing or stale camera buffers
                         with st.spinner("creating a new profile"):
-                            img = np.array(Image.open(photo_source))
+                            img = np.array(load_photo(photo_source))
                             encoding = get_face_embeddings(img)
                             
                             if encoding:
