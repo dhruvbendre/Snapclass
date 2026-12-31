@@ -23,10 +23,10 @@ def teacher_screen():
     # FIX 1: Prioritize checking the logged-in state first
     if "teacher_data" in st.session_state:
         teacher_dashboard()
-    elif 'teacher_login_type' not in st.session_state or st.session_state.teacher_login_type == "login":
-        teacher_screen_login()
-    elif st.session_state.teacher_login_type == "register":
+    elif st.session_state.get("teacher_login_type") == "register":
         teacher_screen_register()
+    else:
+        teacher_screen_login()
     
 
 def teacher_dashboard():

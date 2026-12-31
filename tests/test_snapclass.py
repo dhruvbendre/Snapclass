@@ -169,3 +169,10 @@ def test_database_outage_shows_a_message():
     with patch.object(teacher_screen, "get_teacher_subjects", side_effect=httpx.ConnectError("down")):
         at = app(login_type="teacher", teacher_data={"teacher_id": 1, "name": "T"}).run()
     assert not at.exception and "cannot be reached" in at.error[0].value
+
+
+def test_teacher_sees_the_login_page_after_logging_out():
+    with patch.object(teacher_screen, "get_teacher_subjects", return_value=SUBJECTS):
+        at = app(login_type="teacher", teacher_login_type="dashboard", teacher_data={"teacher_id": 1, "name": "T"}).run()
+        button(at, "logout").click().run()
+    assert not at.exception and button(at, "Register Instead")
