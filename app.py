@@ -38,4 +38,4 @@ try:
     main()
 except httpx.TransportError as e:
     print(f"Database unreachable: {type(e).__name__}: {e}")
-    st.error("The database cannot be reached right now. Please try again in a minute.")
+    st.error(f"The database cannot be reached right now. Please try again in a minute. ({type(e).__name__})")
