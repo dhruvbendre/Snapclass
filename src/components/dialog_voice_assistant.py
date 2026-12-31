@@ -2,7 +2,7 @@ import streamlit as st
 
 from src.pipelines.voice_pipeline import process_bulk_audio
 
-from src.database.config import supabase
+from src.database.config import get_supabase
 
 import pandas as pd
 
@@ -19,8 +19,11 @@ def voice_attendance_dialog(selected_subject_id):
     audio_data = st.audio_input("Record classroom audio")
 
     if st.button('Analyze Audio', width='stretch', type='primary'):
+        if not audio_data:
+            st.warning('Record the classroom audio first')
+            return
         with st.spinner('Prcessing Audio data'):
-            enrolled_res = supabase.table('subject_students').select("*, students(*)").eq('subject_id',selected_subject_id ).execute()
+            enrolled_res = get_supabase().table('subject_students').select("students(student_id,name,voice_embeddingd)").eq('subject_id',selected_subject_id ).execute()
             enrolled_students = enrolled_res.data
 
             if not enrolled_students:
@@ -60,7 +63,7 @@ def voice_attendance_dialog(selected_subject_id):
                     'student_id': student['student_id'],
                     'subject_id': selected_subject_id,
                     'timestamp': current_timestamp,
-                    'ispresent': bool(is_present)
+                    'is_present': bool(is_present)
                 })
             st.session_state.voice_attendance_results = (pd.DataFrame(results), attendance_to_log)
 

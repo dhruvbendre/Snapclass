@@ -1,9 +1,4 @@
 import streamlit as st
-from src.database.db import enroll_student_to_subject
-from src.database.config import supabase
-import time
-
-
 from src.database.db import create_attendance
 
 def show_attendance_result(df, logs):
@@ -27,6 +22,7 @@ def show_attendance_result(df, logs):
                 st.session_state.voice_attendance_results = None
                 st.rerun()
             except Exception as e:
+                print(f"Saving attendance failed: {type(e).__name__}: {e}")
                 st.error('Sync failed!')
 
 
