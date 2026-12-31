@@ -1,8 +1,5 @@
 import streamlit as st
-from src.database.db import enroll_student_to_subject
-from src.database.config import supabase
-from PIL import Image
-import time
+from src.pipelines.face_pipeline import load_photo
 
 
 @st.dialog("Capture or upload photos")
@@ -30,7 +27,7 @@ def add_photos_dialog():
     if st.session_state.photo_tab == 'camera':
         cam_photo = st.camera_input('Take Snapshot', key='dialog_cam')
         if cam_photo:
-            st.session_state.attendance_images.append(Image.open(cam_photo))
+            st.session_state.attendance_images.append(load_photo(cam_photo))
             st.toast('Photo Captured')
             st.rerun()
 
@@ -40,7 +37,7 @@ def add_photos_dialog():
 
         if uploaded_files:
             for f in uploaded_files:
-                st.session_state.attendance_images.append(Image.open(f))
+                st.session_state.attendance_images.append(load_photo(f))
             
             st.toast('Photo Uploaded Successfully')
             st.rerun()
